@@ -50,7 +50,9 @@ class DashboardsController < ApplicationController
     @comments_count = @articles.sum(&:comments_count)
     @page_views_count = @articles.sum(&:page_views_count)
 
-    @articles = @articles.includes(:collection).sorting(params[:sort]).decorate
+    @articles = @articles.includes(:collection).sorting(params[:sort])
+    @articles = @articles.non_archived unless params[:show_archived] == "true"
+    @articles = @articles.decorate
     @articles = Kaminari.paginate_array(@articles).page(params[:page]).per(ARTICLES_PER_PAGE)
     @collections_count = target.collections.non_empty.count
   end
